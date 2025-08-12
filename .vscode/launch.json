@@ -1,0 +1,64 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Python Debugger: Current File",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${file}",
+      "console": "integratedTerminal",
+      "justMyCode": false,
+      "cwd": "${fileDirname}",
+      "args": []
+    },
+    {
+      "name": "Python Debugger with arguments",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${file}",
+      "console": "integratedTerminal",
+      "justMyCode": false,
+      "cwd": "${fileDirname}",
+      "args": [
+        "--questions",
+        "questions_reduced_test.json",
+        "--images",
+        "pipeline/exam_images.json",
+        "--out",
+        "questions_with_answers_for_app.json"
+      ]
+    },
+    {
+      "name": "Docker: FastAPI RAG",
+      "type": "docker",
+      "request": "launch",
+      "preLaunchTask": "docker-run: debug",
+      "python": {
+        "pathMappings": [
+          {
+            "localRoot": "${workspaceFolder}/services/ai-rag",
+            "remoteRoot": "/app"
+          }
+        ],
+        "justMyCode": true
+      }
+    },
+    {
+      "name": "Docker: FastAPI Backend Python",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "uvicorn",
+      "args": [
+        "ai_backend.main:app",
+        "--host",
+        "0.0.0.0",
+        "--port",
+        "25001",
+        "--reload"
+      ],
+      "cwd": "${workspaceFolder}/services/ai-backend-py",
+      "jinja": true,
+      "envFile": "${workspaceFolder}/services/ai-backend-py/.env"
+    }
+  ]
+}

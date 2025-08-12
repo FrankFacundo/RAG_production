@@ -1,0 +1,11 @@
+import os
+
+DEVICE_TYPE = "cpu"
+MODEL_TYPE = os.getenv("LLM_TYPE", "mixtral")
+MODEL_SIZE = "7B"
+MODEL_QUANTIZATION = "FULL"
+
+# "docker" or "dev"
+EXECUTION_ENVIRONMENT = os.getenv("EXECUTION_ENVIRONMENT", "docker")
+GPU_MEMORY_UTILIZATION = 0.9
+MAX_MODEL_LEN = 16384

@@ -1,0 +1,11 @@
+first-organization:
+  address: "None"
+  city: "None"
+  country: "None"
+  name: "None"
+
+second-organization:
+  address: "None"
+  city: "Lima"
+  country: "Peru"
+  name: "BridgeData"

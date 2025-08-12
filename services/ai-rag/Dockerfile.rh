@@ -1,0 +1,43 @@
+FROM redhat/ubi8:latest
+
+# Install build dependencies for Python
+RUN dnf install -y \
+    gcc \
+    openssl-devel \
+    bzip2-devel \
+    libffi-devel \
+    zlib-devel \
+    make \
+    wget \
+    mesa-libGL \
+    python3.11 \
+    python3.11-pip && \
+    dnf clean all
+    # dnf -y groupinstall "Development Tools" && \
+    # yum groupinstall -y "Development Tools" && \
+
+# Upgrade pip for Python 3.11
+RUN python3.11 -m pip install --upgrade pip
+
+# # Install SQLite3 from source as before
+# RUN cd /tmp && \
+#     wget https://www.sqlite.org/2021/sqlite-autoconf-3350500.tar.gz && \
+#     tar xvfz sqlite-autoconf-3350500.tar.gz && \
+#     cd sqlite-autoconf-3350500 && \
+#     ./configure --prefix=/usr && \
+#     make && make install && \
+#     sqlite3 --version
+
+WORKDIR /app
+
+COPY . .
+
+# Install application dependencies
+RUN python3.11 -m pip install -r requirements.txt && \
+    python3.11 -m pip install .
+
+RUN python3.11 -m pip install pysqlite3-binary
+
+EXPOSE 40001
+
+CMD ["python3.11", "-m", "uvicorn", "ai_rag.main:app", "--reload", "--host", "0.0.0.0", "--port", "40001"]

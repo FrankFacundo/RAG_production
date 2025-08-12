@@ -1,0 +1,29 @@
+version: "3"
+services:
+  ai-postgres:
+    image: ${SERVICE_POSTGRES}
+    build:
+      context: ../../services/ai-postgres
+      dockerfile: Dockerfile
+    restart: always
+    env_file:
+      - .env
+    ports:
+      - "${PORT_POSTGRES}:${PORT_POSTGRES}"
+
+  ai-backend-py:
+    image: ${SERVICE_BACKEND_PY}
+    build:
+      context: ../../services/ai-backend-py
+      dockerfile: Dockerfile
+    restart: always
+    networks:
+      - default
+    depends_on:
+      - ai-postgres
+    env_file:
+      - .env
+    ports:
+      - "${PORT_BACKEND_PY}:${PORT_BACKEND_PY}"
+    volumes:
+      - ../../../services/ai-backend-py/ai_backend:/app/app

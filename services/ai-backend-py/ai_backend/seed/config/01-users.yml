@@ -1,0 +1,9 @@
+970d4181-9506-44fe-ba53-36a6fffa244c:
+  name: "Admin"
+  email: "test+admin@bridge-data.com"
+  password: "$2b$12$NxOW4o.uZk05MpCMdL/Djuzgz/N9g4O/wytYxTHMn7DKaQNT5Blw2" # "pw_admin"
+
+d0af3618-328f-4a7c-90ff-c97d1bc2378b:
+  name: "Frank Facundo"
+  email: "test+frank@bridge-data.com"
+  password: "$2b$12$ooTULFRJ2Mr//Rr3lq64Qeet8WT9RluQnPbGpShZSq1msNJ1w0yg2" # "pw_test_frank"

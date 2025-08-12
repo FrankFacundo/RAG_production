@@ -1,0 +1,23 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ai-frontend-${CI_COMMIT_SHA}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ai-frontend
+      commit: ${CI_COMMIT_SHA}
+  template:
+    metadata:
+      labels:
+        app: ai-frontend
+        commit: ${CI_COMMIT_SHA}
+    spec:
+      containers:
+        - name: ai-frontend
+          image: gcr.io/trainingdev1/ai-frontend:${CI_COMMIT_SHA}
+          ports:
+          - containerPort: 8501
+            name: http  
+          imagePullPolicy: Always

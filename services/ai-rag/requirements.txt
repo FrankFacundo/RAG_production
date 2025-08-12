@@ -1,0 +1,10 @@
+fastapi==0.103.2
+uvicorn==0.23.2
+langchain==0.1.13
+
+chromadb==0.4.24
+
+sentence_transformers==2.6.0
+textsplit==0.5
+
+unstructured[pdf]==0.12.6

@@ -1,0 +1,16 @@
+[tool.poetry]
+name = "ai-rag"
+version = "0.1.0"
+description = ""
+authors = ["Frank Facundo <frank.f96@hotmail.com>"]
+readme = "README.md"
+packages = [{include = "ai_rag"}]
+
+[tool.poetry.dependencies]
+python = "^3.10"
+fastapi = "^0.104.1"
+
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"

@@ -1,0 +1,13 @@
+[*]
+ENVIRONMENT = "dev"
+
+[BACKEND_PY]
+SERVICES_BACKEND_PY_DIR = "ai-backend-py"
+SERVICE_BACKEND_PY = "ai_backend_py"
+PORT_BACKEND_PY = "25001"
+SECRET_KEY=TOFILL # Generate one with : secrets.token_urlsafe(32)
+
+[POSTGRES]
+SERVICES_POSTGRES_DIR = "ai-postgres"
+SERVICE_POSTGRES = "ai_postgres"
+PORT_POSTGRES = 5432

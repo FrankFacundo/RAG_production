@@ -1,0 +1,91 @@
+variables:
+  CONTAINER_REGISTRY_PROJECT: trainingdev1
+  DEVELOPMENT_PROJECT: trainingdev1
+  GITLAB_ACCOUNT: frank.facundo
+  GITLAB_REPOSITORY: multumbabel
+  PRODUCTION_PROJECT: trainingprod1
+  SERVICES_ALL: "ai-frontend ai-stt"
+  SERVICES: "ai-frontend"
+
+stages:
+  - build
+  - deploy
+  - redirect-service
+  - cleanup
+
+
+before_script:
+  - set -x
+  - start=$SECONDS
+  - apk add --update bash make || true
+  - apk update && apk upgrade || true
+  - export PATH=$PATH:/opt/google-cloud-sdk/bin
+  - echo $GSERVICEACCOUNT_PRODUCTION > ai-production.json
+  - mkdir -p /credentials && echo $GSERVICEACCOUNT_PRODUCTION > /credentials/gcloud-key-file.json
+  - gcloud auth activate-service-account --key-file ai-production.json || true
+  - gcloud auth configure-docker --quiet || true
+  - duration=$(( SECONDS - start )) && echo "[DURATION] since start ${duration}"
+  - date '+%Y-%m-%d %H:%M:%S'
+  - gcloud container clusters get-credentials autopilot-cluster-1 --region europe-west9 --project ${DEVELOPMENT_PROJECT}
+
+ai_stt_build:
+  stage: build
+  image: registry.gitlab.com/$GITLAB_ACCOUNT/$GITLAB_REPOSITORY/gitlabci-docker-git-gcloud:latest
+  services:
+    - docker:dind
+  script:
+    - ./ci/utils/build.sh ai-stt
+  when: manual
+
+ai_frontend_build:
+  stage: build
+  image: registry.gitlab.com/$GITLAB_ACCOUNT/$GITLAB_REPOSITORY/gitlabci-docker-git-gcloud:latest
+  services:
+    - docker:dind
+  script:
+    - ./ci/utils/build.sh ai-frontend
+  when: manual
+
+ai_stt_deploy:
+  stage: deploy
+  image: registry.gitlab.com/$GITLAB_ACCOUNT/$GITLAB_REPOSITORY/gitlabci-docker-git-gcloud:latest
+  services:
+    - docker:dind
+  script:
+    - ./ci/utils/deploy.sh ai-stt
+  when: manual
+
+ai_frontend_deploy:
+  stage: deploy
+  image: registry.gitlab.com/$GITLAB_ACCOUNT/$GITLAB_REPOSITORY/gitlabci-docker-git-gcloud:latest
+  services:
+    - docker:dind
+  script:
+    - ./ci/utils/deploy.sh ai-frontend
+  when: on_success
+  needs:
+    - ai_frontend_build
+
+ai-development_ai_redirect-service:
+  stage: redirect-service
+  image: registry.gitlab.com/$GITLAB_ACCOUNT/$GITLAB_REPOSITORY/gitlabci-docker-git-gcloud:latest
+  services:
+    - docker:dind
+  script:
+    - IFS=' ' read -ra SERVICES_ARRAY <<< "$SERVICES"
+    - for SERVICE in "${SERVICES_ARRAY[@]}"; do ./ci/utils/redirect-service.sh ${SERVICE} ai ${DEVELOPMENT_PROJECT}; done
+  when: on_success
+  needs:
+    - ai_frontend_deploy
+
+cleanup:
+  stage: cleanup
+  image: registry.gitlab.com/$GITLAB_ACCOUNT/$GITLAB_REPOSITORY/gitlabci-docker-git-gcloud:latest
+  services:
+    - docker:dind
+  script:
+    - IFS=' ' read -ra SERVICES_ARRAY <<< "$SERVICES"
+    - for SERVICE in "${SERVICES_ARRAY[@]}"; do ./ci/utils/clean.sh ${SERVICE}; done
+  when: on_success
+  needs:
+    - ai-development_ai_redirect-service
